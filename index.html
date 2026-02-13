@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Villa Action - Univers Total</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        body { background: #020617; color: white; font-family: 'Segoe UI', sans-serif; touch-action: manipulation; }
+        .pixel-font { font-family: 'Press+Start+2P', cursive; }
+        .tab-content { display: none; }
+        .active { display: block; }
+        .glass { background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(10px); border: 1px solid #475569; }
+        .chat-msg { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-action { transition: all 0.2s; border-bottom: 4px solid rgba(0,0,0,0.3); }
+        .btn-action:active { transform: translateY(2px); border-bottom-width: 2px; }
+        .inventory-slot { background: #1e293b; border: 2px solid #334155; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; }
+        #warning-screen { position: fixed; inset: 0; background: black; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+    <!-- ÉCRAN D'AVERTISSEMENT IA -->
+    <div id="warning-screen">
+        <div class="text-yellow-500 mb-6 text-4xl">⚠️</div>
+        <h1 class="text-2xl font-bold mb-4">AVERTISSEMENT SYSTÈME</h1>
+        <p class="text-slate-400 mb-8 max-w-md">Attention Commandant Maël : Ce jeu est entièrement généré et piloté par une Intelligence Artificielle (IA). Les réponses des tortues et de Ziggy sont créées en temps réel.</p>
+        <button onclick="document.getElementById('warning-screen').style.display='none'" class="bg-blue-600 px-10 py-4 rounded-full font-bold text-lg animate-pulse">ACCÉDER À LA VILLA</button>
+    </div>
+
+    <!-- HEADER STATUS -->
+    <div class="p-4 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
+        <div onclick="showPage('salon')">
+            <h1 class="text-cyan-400 font-bold flex items-center gap-2">
+                <span class="text-xl">🐢</span> VILLA MAËL v8
+            </h1>
+            <p id="location-name" class="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Salon Action</p>
+        </div>
+        <div class="flex gap-4">
+            <div class="text-right">
+                <p class="text-[9px] text-yellow-500 font-bold">BOULETTES</p>
+                <p id="inv-boulettes" class="text-xs font-bold">123 Quadrillions</p>
+            </div>
+            <div class="text-right">
+                <p class="text-[9px] text-blue-400 font-bold">OS (BRÀS)</p>
+                <p id="os-status" class="text-xs font-bold text-blue-300">85%</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENU PRINCIPAL -->
+    <div class="flex-1 overflow-y-auto p-4 pb-20">
+        
+        <!-- SALON -->
+        <div id="salon" class="tab-content active">
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="showPage('cuisine')" class="glass p-6 rounded-3xl flex flex-col items-center">
+                    <span class="text-4xl mb-2">🍳</span>
+                    <span class="font-bold text-sm text-orange-400">CUISINE</span>
+                    <span class="text-[9px] text-slate-500 uppercase">Boulettes</span>
+                </button>
+                <button onclick="showPage('muscu')" class="glass p-6 rounded-3xl flex flex-col items-center">
+                    <span class="text-4xl mb-2">💪</span>
+                    <span class="font-bold text-sm text-yellow-500">MUSCU</span>
+                    <span class="text-[9px] text-slate-500 uppercase">Ziggy & Nitro</span>
+                </button>
+                <button onclick="showPage('chambre')" class="glass p-6 rounded-3xl flex flex-col items-center">
+                    <span class="text-4xl mb-2">🎮</span>
+                    <span class="font-bold text-sm text-red-500">CHAMBRE</span>
+                    <span class="text-[9px] text-slate-500 uppercase">Switch</span>
+                </button>
+                <button onclick="showPage('scene')" class="glass p-6 rounded-3xl flex flex-col items-center">
+                    <span class="text-4xl mb-2">🎤</span>
+                    <span class="font-bold text-sm text-pink-500">SCÈNE</span>
+                    <span class="text-[9px] text-slate-500 uppercase">Chanter</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- CUISINE (MANGER) -->
+        <div id="cuisine" class="tab-content text-center">
+            <div class="text-7xl mb-6">🍽️</div>
+            <h2 class="text-xl font-bold mb-4">LA CUISINE DE GA-NIAM</h2>
+            <div class="bg-slate-900/50 p-6 rounded-3xl border border-slate-800 mb-6">
+                <p class="text-sm text-slate-300 mb-4 italic">"Sssss-Ça sent bon le grillé ici !" - Ziggy</p>
+                <button onclick="eatBoulette()" class="bg-orange-600 w-full py-4 rounded-2xl font-bold btn-action mb-3">MANGER UNE BOULETTE</button>
+                <button onclick="talkAgent('Ziggy', 'Ça pourrait être mieux les boulettes')" class="bg-slate-800 w-full py-3 rounded-2xl text-xs">"Ça pourrait être mieux les boulettes"</button>
+            </div>
+            <button onclick="showPage('salon')" class="text-slate-500 text-xs">Retour au salon</button>
+        </div>
+
+        <!-- MUSCU (SPORT) -->
+        <div id="muscu" class="tab-content text-center">
+            <div class="text-7xl mb-6">🐍</div>
+            <h2 class="text-xl font-bold mb-4">GYM ZIGGY & NITRO</h2>
+            <button onclick="talkAgent('Ziggy', 'Allons faire du sport !')" class="bg-yellow-600 w-full py-5 rounded-3xl font-bold text-lg mb-4 btn-action">SÉANCE DE MUSCU</button>
+            <button onclick="showPage('salon')" class="text-slate-500 text-xs text-center block w-full">Retour au salon</button>
+        </div>
+
+        <!-- CHAMBRE (SWITCH) -->
+        <div id="chambre" class="tab-content text-center">
+            <div class="text-7xl mb-6">🎮</div>
+            <h2 class="text-xl font-bold mb-2">COIN GAMING</h2>
+            <p class="text-[10px] text-red-500 font-bold mb-6">Code Ami : SW-8538-7820-6984</p>
+            <button onclick="playSwitch()" class="bg-red-600 w-full py-10 rounded-3xl border-4 border-red-800 font-bold text-2xl flex flex-col items-center gap-2 btn-action">
+                <span class="text-4xl">Nintendo Switch</span>
+                <span class="text-xs uppercase tracking-[0.3em]">Lancer un jeu</span>
+            </button>
+            <div id="switch-game" class="hidden mt-4 p-4 bg-zinc-900 rounded-xl border border-red-500/30 animate-pulse text-xs text-red-400">
+                CHARGEMENT DU JEU...
+            </div>
+            <button onclick="showPage('salon')" class="mt-8 text-slate-500 text-xs">Retour au salon</button>
+        </div>
+
+        <!-- SCÈNE (CHANTER/DANSER) -->
+        <div id="scene" class="tab-content text-center">
+            <div class="text-7xl mb-6">✨</div>
+            <h2 class="text-xl font-bold mb-6">SPECTACLE ACTION</h2>
+            <div class="grid grid-cols-1 gap-4">
+                <button onclick="performAction('chanter')" class="bg-pink-600 py-4 rounded-2xl font-bold btn-action text-lg">🎤 CHANTER UNE CHANSON</button>
+                <button onclick="performAction('danser')" class="bg-purple-600 py-4 rounded-2xl font-bold btn-action text-lg">💃 DANSER AVEC GA-RIGOLO</button>
+            </div>
+            <div id="performance-area" class="mt-6 h-20 flex items-center justify-center text-2xl"></div>
+            <button onclick="showPage('salon')" class="mt-4 text-slate-500 text-xs">Retour au salon</button>
+        </div>
+
+        <!-- INVENTAIRE -->
+        <div id="inventaire" class="tab-content">
+            <h2 class="text-xl font-bold mb-6 text-center">INVENTAIRE ACTION</h2>
+            <div class="grid grid-cols-3 gap-3">
+                <div class="inventory-slot">
+                    <span class="text-2xl">🍖</span>
+                    <span class="text-[8px] font-bold mt-1">BOULETTES</span>
+                    <span class="text-[8px] text-yellow-500">123Q</span>
+                </div>
+                <div class="inventory-slot opacity-40">
+                    <span class="text-2xl">🧩</span>
+                    <span class="text-[8px] font-bold mt-1">LEGO</span>
+                </div>
+                <div class="inventory-slot">
+                    <span class="text-2xl">🎮</span>
+                    <span class="text-[8px] font-bold mt-1">SWITCH</span>
+                </div>
+                <div class="inventory-slot">
+                    <span class="text-2xl">🩹</span>
+                    <span class="text-[8px] font-bold mt-1">SOINS</span>
+                </div>
+                <div class="inventory-slot opacity-30"></div>
+                <div class="inventory-slot opacity-30"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- IA CHAT & BOUTONS DE DIALOGUE -->
+    <div class="bg-slate-900 border-t border-slate-800 p-4 fixed bottom-0 w-full shadow-[0_-10px_20px_rgba(0,0,0,0.5)]">
+        
+        <!-- Zone Chat -->
+        <div id="chat-box" class="h-28 overflow-y-auto mb-3 text-xs space-y-2 pr-2">
+            <div class="chat-msg"><span class="text-cyan-400 font-bold">Ga-Chef :</span> À vos ordres, Maël ! Que faisons-nous ?</div>
+        </div>
+
+        <!-- Sélecteur d'agent -->
+        <div class="flex gap-2 overflow-x-auto mb-3 no-scrollbar pb-1">
+            <button onclick="setAgent('Ga-Chef')" class="agent-btn bg-blue-600 text-[10px] px-4 py-1.5 rounded-full font-bold uppercase">Ga-Chef</button>
+            <button onclick="setAgent('Ziggy')" class="agent-btn bg-slate-800 text-[10px] px-4 py-1.5 rounded-full font-bold uppercase">Ziggy</button>
+            <button onclick="setAgent('Ga-Rigolo')" class="agent-btn bg-slate-800 text-[10px] px-4 py-1.5 rounded-full font-bold uppercase">Ga-Rigolo</button>
+            <button onclick="setAgent('Ga-Sirop')" class="agent-btn bg-slate-800 text-[10px] px-4 py-1.5 rounded-full font-bold uppercase">Ga-Sirop</button>
+        </div>
+
+        <!-- Boutons de parole rapides (PROPOSITION DE L'IA) -->
+        <div id="speech-buttons" class="flex gap-2 overflow-x-auto mb-3 no-scrollbar py-1">
+            <!-- Rempli dynamiquement par JS selon l'agent -->
+        </div>
+
+        <div class="flex gap-2">
+            <button onclick="showPage('inventaire')" class="bg-slate-800 p-3 rounded-xl"><Package size={20}/></button>
+            <input id="msg-input" type="text" placeholder="Dis autre chose..." class="flex-1 bg-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+            <button onclick="handleSend()" class="bg-blue-600 px-4 rounded-xl font-bold">OK</button>
+        </div>
+    </div>
+
+    <script>
+        let currentAgent = "Ga-Chef";
+        const box = document.getElementById('chat-box');
+        const locations = {
+            'salon': 'Salon Action',
+            'cuisine': 'Cuisine de Ga-Niam',
+            'muscu': 'Gym de Ziggy',
+            'chambre': 'Coin Gaming',
+            'scene': 'Grande Scène',
+            'inventaire': 'Sacoche Action'
+        };
+
+        const agentSpeeches = {
+            'Ga-Rigolo': [
+                { label: 'Blague', text: "Fais-moi une blague !" },
+                { label: "C'est drôle", text: "C'est drôle ! Hahaha" },
+                { label: "C'est nul", text: "C'est nul..." }
+            ],
+            'Ziggy': [
+                { label: 'Manger', text: "Allons manger des boulettes !" },
+                { label: "C'est bon !", text: "C'est trop bon !" },
+                { label: "Bof boulettes", text: "Ça pourrait être mieux les boulettes..." },
+                { label: "Sport", text: "Allons faire du sport !" }
+            ],
+            'Ga-Chef': [
+                { label: 'Rapport', text: "Fais ton rapport !" },
+                { label: 'Mission', text: "Nouvelle mission ?" }
+            ],
+            'Ga-Sirop': [
+                { label: 'Soigner', text: "Vérifie mon bras !" },
+                { label: 'Potion', text: "Donne-moi une potion !" }
+            ]
+        };
+
+        function showPage(id) {
+            document.querySelectorAll('.tab-content').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('location-name').innerText = locations[id];
+        }
+
+        function setAgent(name) {
+            currentAgent = name;
+            document.querySelectorAll('.agent-btn').forEach(b => {
+                b.classList.toggle('bg-blue-600', b.innerText.toLowerCase() === name.toLowerCase());
+                b.classList.toggle('bg-slate-800', b.innerText.toLowerCase() !== name.toLowerCase());
+            });
+            updateSpeechButtons();
+            addChatMsg("Système", `Vous parlez maintenant à ${name}.`, "text-slate-500 italic");
+        }
+
+        function updateSpeechButtons() {
+            const container = document.getElementById('speech-buttons');
+            container.innerHTML = '';
+            const speeches = agentSpeeches[currentAgent] || [];
+            speeches.forEach(s => {
+                const btn = document.createElement('button');
+                btn.className = "bg-slate-700 px-3 py-2 rounded-lg text-[10px] font-bold whitespace-nowrap active:bg-blue-500";
+                btn.innerText = s.label;
+                btn.onclick = () => talkAgent(currentAgent, s.text);
+                container.appendChild(btn);
+            });
+        }
+
+        function addChatMsg(sender, text, colorClass = "text-slate-300") {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = "chat-msg";
+            const senderColor = sender === 'Maël' ? 'text-blue-400' : 'text-cyan-400';
+            msgDiv.innerHTML = `<span class="${senderColor} font-bold">${sender} :</span> <span class="${colorClass}">${text}</span>`;
+            box.appendChild(msgDiv);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function talkAgent(agent, text) {
+            addChatMsg("Maël", text);
+            
+            let reply = "Affirmatif !";
+            const val = text.toLowerCase();
+
+            if (agent === 'Ziggy') {
+                if (val.includes('manger')) reply = "Sssss-OUI ! Les-ss bouletttess-ss d'or ! On y va !";
+                else if (val.includes('mieux')) reply = "Sssss-QUOI ? Impossible ! Mes-ss bouletttess-ss s-ssont parfaitess-ss !";
+                else if (val.includes('bon')) reply = "Sssss-Je s-ss-avais que tu aimeraiss-ss !";
+                else if (val.includes('sport')) reply = "Sssss-GO ! 1000 pompess-ss pour commencer !";
+            } else if (agent === 'Ga-Rigolo') {
+                if (val.includes('blague')) reply = "Pourquoi les tortues n'utilisent jamais d'ordinateur ? Parce qu'elles ont déjà une souris (une vraie) ! Hahaha !";
+                else if (val.includes('drôle')) reply = "Je savais que j'avais du talent !";
+                else if (val.includes('nul')) reply = "Oh... mon public est difficile aujourd'hui !";
+            } else if (agent === 'Ga-Sirop') {
+                if (val.includes('bras') || val.includes('soigner')) {
+                    reply = "Laisse-moi regarder... l'os fusionne bien. Encore un peu de potion !";
+                    healOs();
+                }
+            }
+
+            setTimeout(() => addChatMsg(agent, reply), 600);
+        }
+
+        function handleSend() {
+            const input = document.getElementById('msg-input');
+            if (input.value.trim()) {
+                talkAgent(currentAgent, input.value);
+                input.value = '';
+            }
+        }
+
+        function eatBoulette() {
+            addChatMsg("Système", "Miam ! Tu manges une boulette Action. Énergie boostée !");
+            document.getElementById('os-status').innerText = "90%";
+            document.getElementById('os-status').classList.add('text-green-400');
+        }
+
+        function playSwitch() {
+            const el = document.getElementById('switch-game');
+            el.classList.remove('hidden');
+            addChatMsg("Maël", "Allons jouer à la Switch !");
+            setTimeout(() => {
+                addChatMsg("Système", "Lancement de Super Mario Wonder sur la console de Maël...");
+                el.innerText = "JEU EN COURS : SUPER MARIO WONDER";
+            }, 1500);
+        }
+
+        function performAction(type) {
+            const area = document.getElementById('performance-area');
+            if (type === 'chanter') {
+                area.innerHTML = "♪ ♫ 🎶 🐢 🎤 🎶 ♫ ♪";
+                addChatMsg("Maël", "♪ Je chante une chanson Action ! ♪");
+                setTimeout(() => addChatMsg("Ga-Rigolo", "Quelle voix d'ange, Commandant !"), 1000);
+            } else {
+                area.innerHTML = "💃 🐢 🕺 🐍 💃";
+                addChatMsg("Maël", "Je danse avec l'escouade !");
+                setTimeout(() => addChatMsg("Ziggy", "Sssss-On a le rythme dans-ss la carapace-ss !"), 1000);
+            }
+        }
+
+        function healOs() {
+            document.getElementById('os-status').innerText = "100%";
+            document.getElementById('os-status').className = "text-xs font-bold text-green-400 animate-pulse";
+        }
+
+        // Init
+        updateSpeechButtons();
+    </script>
+</body>
+</html>
+
